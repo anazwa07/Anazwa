@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Andini Azhara Waruwu — Portfolio</title>
+<!-- Vue 3 CDN -->
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,300..900&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+
+<style>
+  /* ================= VARIABLES & RESET ================= */
+  :root {
+    --sun: #FFC52E;       
+    --sun-deep: #F2A900;
+    --lav: #B6A6FF;       
+    --ink: #1E1B16;       
+    --cream: #FFF8EC;     
+    --paper: #FFFDF6;
+    --line: #1E1B16;
+  }
+  
+  * { margin:0; padding:0; box-sizing:border-box; }
+  
+  /* Menghilangkan kursor default untuk diganti kursor custom (hanya di desktop) */
+  @media(min-width: 768px) {
+    body { cursor: none; }
+    a, button, .sticker, .filter-btn { cursor: none; }
+  }
+
+  html { scroll-behavior: smooth; }
+  
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    overflow-x: hidden;
+  }
+
+  .display { font-family: 'Fraunces', serif; }
+  .hand { font-family: 'Caveat', cursive; font-size: 1.6rem; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  a { text-decoration: none; color: inherit; }
+
+  /* ================= BACKGROUND PATTERN ================= */
+  .dots {
+    background-image: radial-gradient(var(--ink) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+    background-position: -10px -10px;
+    opacity: .06;
+    position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  }
+
+  /* ================= CUSTOM CURSOR ================= */
+  .cursor-dot {
+    width: 12px; height: 12px;
+    background: var(--sun-deep);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9999;
+    transition: width 0.2s, height 0.2s, background 0.2s;
+  }
+  .cursor-outline {
+    width: 36px; height: 36px;
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.1s ease-out;
+  }
+  /* Hover effect kursor membesar */
+  .cursor-hover .cursor-dot { width: 40px; height: 40px; background: rgba(255, 197, 46, 0.4); mix-blend-mode: multiply; }
+  .cursor-hover .cursor-outline { opacity: 0; }
+
+  /* ================= NAV ================= */
+  nav {
+    position: sticky; top: 0; z-index: 200;
+    background: var(--cream);
+    border-bottom: 3px solid var(--ink);
+    transition: transform 0.3s ease;
+  }
+  nav .container { display: flex; justify-content: space-between; align-items: center; height: 74px; }
+  .logo { font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.4rem; letter-spacing: -0.5px; cursor: pointer; }
+  .logo .dot { color: var(--sun-deep); }
+  
+  .nav-links { display: flex; gap: 6px; list-style: none; align-items: center; }
+  .nav-links a, .nav-links span {
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 600; font-size: .95rem;
+    padding: 8px 16px; border-radius: 30px; transition: .2s; cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links span:hover { background: var(--ink); color: var(--cream); transform: scale(1.05); }
+  .nav-links .cta {
+    background: var(--sun); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink);
+  }
+  .nav-links .cta:hover { background: var(--ink); color: var(--sun); box-shadow: 3px 3px 0 var(--sun); transform: translate(2px, 2px); }
+  .hamburger { display: none; font-size: 1.6rem; background: none; border: none; color: var(--ink); }
+
+  /* ================= HERO ================= */
+  .hero { position: relative; padding: 90px 0 60px; overflow: hidden; }
+  .hero .container { display: grid; grid-template-columns: 1.2fr 1fr; gap: 50px; align-items: center; position: relative; z-index: 2; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 600; font-size: .85rem; text-transform: uppercase; letter-spacing: 2px;
+    background: var(--ink); color: var(--cream); padding: 8px 16px; border-radius: 30px; margin-bottom: 22px;
+    animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+  }
+  .eyebrow .blob { width: 8px; height: 8px; border-radius: 50%; background: var(--sun); display: inline-block; animation: pulse 2s infinite; }
+  
+  .hero h1 { font-family: 'Fraunces', serif; font-size: 4rem; line-height: 1.02; font-weight: 900; letter-spacing: -2px; margin-bottom: 18px; }
+  .hero h1 .accent { color: var(--sun-deep); position: relative; display: inline-block; }
+  
+  /* Animasi Garis Menggambar (SVG Draw) */
+  .hero h1 .accent svg path {
+    stroke-dasharray: 400;
+    stroke-dashoffset: 400;
+    animation: draw 1.5s ease-out forwards;
+    animation-delay: 0.5s;
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+
+  .hero h1 .accent svg { position: absolute; left: -4%; bottom: -6px; width: 108%; z-index: -1; }
+  .hero .sub { font-size: 1.15rem; line-height: 1.5; max-width: 480px; color: #5a5347; margin-bottom: 30px; }
+  .hero .sub strong { color: var(--ink); }
+  
+  .btn-row { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn {
+    padding: 14px 30px; border-radius: 40px; font-weight: 700;
+    border: 2.5px solid var(--ink); display: inline-flex; align-items: center; gap: 8px;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); font-size: .98rem; cursor: pointer;
+  }
+  .btn-solid { background: var(--ink); color: var(--cream); box-shadow: 5px 5px 0 var(--sun); }
+  .btn-solid:hover { box-shadow: 0px 0px 0 var(--sun); transform: translate(5px, 5px); }
+  .btn-line { background: transparent; box-shadow: 5px 5px 0 var(--lav); }
+  .btn-line:hover { box-shadow: 0px 0px 0 var(--lav); transform: translate(5px, 5px); background: var(--lav); }
+
+  /* HERO VISUAL: Sticker collage */
+  .hero-visual { position: relative; height: 420px; perspective: 1000px; }
+  .sticker {
+    position: absolute; border: 3px solid var(--ink); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center; text-align: center;
+    font-weight: 700;
+    transition: transform 0.1s linear, box-shadow 0.3s ease; /* Transisi cepat untuk parallax */
+  }
+  
+  .sticker.s1 {
+    width: 230px; height: 230px; background: var(--sun); top: 10px; left: 40px;
+    border-radius: 50%; font-family: 'Fraunces', serif; font-size: 4.2rem; font-weight: 900;
+    box-shadow: 8px 8px 0 var(--ink); flex-direction: column;
+  }
+  .sticker.s1 small { font-family: 'Space Grotesk', sans-serif; font-size: .85rem; font-weight: 700; letter-spacing: 2px; margin-top: 4px; }
+  .sticker.s2 {
+    width: 170px; padding: 18px; background: var(--paper); top: 230px; left: 0;
+    box-shadow: 6px 6px 0 var(--lav); font-family: 'Caveat', cursive; font-size: 1.8rem; line-height: 1.1;
+  }
+  .sticker.s3 {
+    width: 150px; padding: 16px; background: var(--lav); top: 30px; right: 10px;
+    box-shadow: 6px 6px 0 var(--ink); font-family: 'Fraunces', serif; font-size: .9rem; line-height: 1.4;
+  }
+  .sticker.s4 {
+    width: 190px; padding: 16px; background: var(--ink); color: var(--cream); top: 260px; right: 20px;
+    box-shadow: 6px 6px 0 var(--sun); font-family: 'Fraunces', serif; font-size: .85rem;
+  }
+  .sticker.s4 .tape {
+    position: absolute; top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg);
+    width: 60px; height: 22px; background: rgba(255,197,46,.85); border: 1px solid var(--ink);
+  }
+
+  /* Hover Efek Animasi Stiker */
+  .sticker:hover { z-index: 10; }
+  .sticker.s1:hover { transform: scale(1.08) !important; box-shadow: 12px 12px 0 var(--ink); }
+  .sticker.s2:hover { transform: scale(1.08) !important; box-shadow: 12px 12px 0 var(--lav); }
+  .sticker.s3:hover { transform: scale(1.08) !important; box-shadow: 12px 12px 0 var(--ink); }
+  .sticker.s4:hover { transform: scale(1.08) !important; box-shadow: 12px 12px 0 var(--sun); }
+
+  /* ================= SECTION UMUM ================= */
+  section { padding: 80px 0; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px; margin-bottom: 46px; }
+  .sec-head .num {
+    font-family: 'Fraunces', serif; font-weight: 900; font-size: 1rem; color: var(--sun-deep);
+    border: 2px solid var(--ink); border-radius: 50%; width: 46px; height: 46px;
+    display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+    background: var(--paper); box-shadow: 3px 3px 0 var(--ink); transition: 0.3s;
+  }
+  .sec-head:hover .num { transform: rotate(15deg); background: var(--sun); }
+  .sec-head h2 { font-family: 'Fraunces', serif; font-size: 2.8rem; font-weight: 900; letter-spacing: -1.5px; line-height: 1.05; }
+  .sec-head p { font-family: 'Fraunces', serif; max-width: 380px; color: #5a5347; font-size: .98rem; }
+
+  /* ================= ABOUT ================= */
+  .about { background: var(--ink); color: var(--cream); position: relative; }
+  .about .container { position: relative; z-index: 1; }
+  .about .sec-head h2 { color: var(--cream); }
+  .about .sec-head .num { color: var(--ink); border-color: var(--sun); background: var(--sun); }
+  .about .sec-head p { color: #cfc9bc; }
+  
+  .about-grid { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 18px; align-items: start; }
+  .about-col { display: flex; flex-direction: column; gap: 18px; }
+  
+  .about-card {
+    background: #2A2620; border: 2px solid #3d382f; border-radius: 16px; padding: 26px;
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: inline-block; width: 100%;
+  }
+  .about-card:hover { border-color: var(--sun); transform: translateY(-8px) scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.3); }
+  .about-card .ic { font-size: 2rem; margin-bottom: 14px; display: inline-block; transition: 0.3s; }
+  .about-card:hover .ic { transform: rotate(10deg) scale(1.2); }
+  .about-card h4 { font-family: 'Fraunces', serif; font-weight: 850; font-size: 1.25rem; margin-bottom: 8px; color: var(--cream); }
+  .about-card p { font-size: 0.95rem; color: #cfc9bc; line-height: 1.5; }
+  
+  .quote-card { background: var(--sun); color: var(--ink); border: 2px solid var(--sun); }
+  .quote-card h4 { color: var(--ink); }
+
+  /* ================= SKILLS ================= */
+  .skills-wrap { display: flex; flex-wrap: wrap; gap: 16px; }
+  .skill-pill {
+    border: 2.5px solid var(--ink); border-radius: 50px; padding: 22px 30px;
+    display: flex; align-items: center; gap: 16px; background: var(--paper);
+    box-shadow: 5px 5px 0 var(--ink); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); flex: 1; min-width: 260px;
+  }
+  .skill-pill:hover { transform: translate(-3px, -3px); box-shadow: 8px 8px 0 var(--sun-deep); background: var(--cream); }
+  .skill-pill .ic {
+    width: 56px; height: 56px; border-radius: 50%; background: var(--lav);
+    display: flex; align-items: center; justify-content: center; font-size: 1.6rem; flex-shrink: 0;
+    border: 2px solid var(--ink); transition: 0.5s;
+  }
+  .skill-pill:hover .ic { transform: rotate(360deg); }
+  .skill-pill h4 { font-family: 'Fraunces', serif; font-weight: 850; font-size: 1.25rem; margin-bottom: 4px; }
+  .skill-pill p { font-size: 0.95rem; color: #5a5347; line-height: 1.4; }
+
+  /* ================= EXPERIENCE ================= */
+  .exp-list { display: flex; flex-direction: column; gap: 20px; }
+  .exp-item {
+    display: grid; grid-template-columns: 120px 1fr; border: 2.5px solid var(--ink);
+    border-radius: 16px; overflow: hidden; background: var(--paper);
+    transition: 0.3s;
+  }
+  .exp-item:hover { transform: translateX(10px); box-shadow: -5px 5px 0 var(--lav); }
+  .exp-item .badge {
+    background: var(--lav); display: flex; align-items: center; justify-content: center;
+    font-family: 'Fraunces', serif; font-weight: 900; font-size: 1.1rem; text-align: center;
+    border-right: 2.5px solid var(--ink); padding: 10px; transition: 0.3s;
+  }
+  .exp-item:hover .badge { background: var(--sun); color: var(--ink); }
+  .exp-item .body { padding: 22px 26px; }
+  .exp-item h4 { font-family: 'Fraunces', serif; font-weight: 850; font-size: 1.25rem; margin-bottom: 6px; }
+
+  /* ================= PROJECT TEASER ================= */
+  .proj-teaser {
+    background: var(--lav); border: 3px solid var(--ink); border-radius: 24px;
+    padding: 60px 40px; text-align: center; position: relative; overflow: hidden;
+    transition: 0.3s;
+  }
+  .proj-teaser:hover { box-shadow: 10px 10px 0 var(--ink); transform: translateY(-5px); }
+  .proj-teaser h2 { font-size: 2.4rem; font-weight: 900; margin-bottom: 14px; }
+  .proj-teaser p { max-width: 500px; margin: 0 auto 28px; color: #33302a; }
+  .proj-grid-preview { display: flex; justify-content: center; gap: 14px; margin-bottom: 30px; flex-wrap: wrap; }
+  .preview-chip {
+    background: var(--paper); border: 2px solid var(--ink); border-radius: 12px;
+    padding: 10px 18px; font-weight: 700; font-size: .85rem; transform: rotate(-2deg);
+    box-shadow: 3px 3px 0 var(--ink); transition: 0.3s;
+  }
+  .preview-chip:hover { transform: scale(1.1) rotate(5deg); box-shadow: 5px 5px 0 var(--sun); z-index: 2; }
+  .preview-chip:nth-child(2) { transform: rotate(2deg); }
+  .preview-chip:nth-child(3) { transform: rotate(-1deg); }
+  .preview-chip:nth-child(4) { transform: rotate(3deg); }
+
+  /* ================= GOAL ================= */
+  .goal { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+  .goal-visual {
+    border: 3px solid var(--ink); border-radius: 24px; aspect-ratio: 1/1;
+    background: repeating-linear-gradient(135deg, var(--sun) 0 18px, var(--paper) 18px 36px);
+    display: flex; align-items: center; justify-content: center; position: relative;
+    animation: bgShift 10s linear infinite;
+  }
+  @keyframes bgShift { 100% { background-position: 100px 100px; } }
+  .goal-visual .center-card {
+    background: var(--ink); color: var(--cream); border-radius: 20px; padding: 36px;
+    text-align: center; width: 75%; box-shadow: 8px 8px 0 var(--lav);
+    transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .goal-visual:hover .center-card { transform: scale(1.1) rotate(-3deg); box-shadow: 12px 12px 0 var(--sun); }
+  .goal-visual .center-card .hand { font-size: 2.2rem; color: var(--sun); display: block; margin-bottom: 6px; }
+  .goal h2 { font-size: 2.6rem; font-weight: 900; margin-bottom: 18px; }
+
+  /* ================= FOOTER ================= */
+  footer { background: var(--ink); color: var(--cream); padding: 60px 0 30px; border-top: 3px solid var(--ink); margin-top: auto;}
+  .foot-grid { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 30px; margin-bottom: 40px; }
+  .foot-logo { font-family: 'Fraunces', serif; font-weight: 900; font-size: 2rem; }
+  .foot-logo .dot { color: var(--sun); animation: pulse 2s infinite; }
+  .foot-links { display: flex; gap: 14px; }
+  .foot-links a {
+    border: 2px solid var(--cream); border-radius: 50%; width: 48px; height: 48px;
+    display: flex; align-items: center; justify-content: center; text-decoration: none;
+    font-size: 1.2rem; transition: 0.3s;
+  }
+  .foot-links a:hover { background: var(--sun); border-color: var(--sun); color: var(--ink); transform: translateY(-5px) rotate(15deg); }
+  .foot-bottom { border-top: 1px solid #444; padding-top: 20px; font-size: .85rem; color: #cfc9bc; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+  /* ================= ANIMASI SCROLL REVEAL (VUE DIRECTIVE) ================= */
+  .reveal-enter { opacity: 0; transform: translateY(40px) scale(0.95); transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+  .reveal-enter.reveal-visible { opacity: 1; transform: translateY(0) scale(1); }
+  
+  /* ================= TRANSISI HALAMAN SPA ================= */
+  .page-fade-enter-active, .page-fade-leave-active { transition: opacity 0.4s ease, transform 0.4s ease; }
+  .page-fade-enter-from { opacity: 0; transform: translateY(20px); }
+  .page-fade-leave-to { opacity: 0; transform: translateY(-20px); }
+
+  /* ================= ANIMASI UTILITY ================= */
+  @keyframes popIn { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.7; } }
+
+  /* ================= RESPONSIVE ================= */
+  @media(max-width: 900px) {
+    .hero .container { grid-template-columns: 1fr; }
+    .hero-visual { height: 340px; margin-top: 20px; }
+    .about-grid { grid-template-columns: repeat(2, 1fr); }
+    .about-card.wide { grid-column: span 2; }
+    .proj-card.featured .proj-inner { grid-template-columns: 1fr; }
+    .proj-card.featured .proj-media { border-right: none; border-bottom: 3px solid var(--ink); min-height: 200px;}
+  }
+  @media(max-width: 640px) {
+    .hero h1 { font-size: 2.6rem; }
+    .nav-links {
+      position: absolute; top: 74px; left: 0; right: 0; background: var(--cream);
+      flex-direction: column; padding: 20px; gap: 10px; display: none;
+      border-bottom: 3px solid var(--ink);
+    }
+    .nav-links.open { display: flex; animation: popIn 0.3s ease; }
+    .nav-links a, .nav-links span { width: 100%; text-align: center; }
+    .hamburger { display: block; }
+    .about-grid, .proj-grid { grid-template-columns: 1fr; }
+    .proj-card.featured { grid-column: span 1; }
+    .sec-head h2 { font-size: 2rem; }
+    .proj-teaser h2 { font-size: 1.8rem; }
+  }
+  
+</style>
+</head>
+<body>
+
+<div id="app" style="display: flex; flex-direction: column; min-height: 100vh;">
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" ref="cursorDot"></div>
+  <div class="cursor-outline" ref="cursorOutline"></div>
+
+  <!-- NAVIGASI -->
+  <nav>
+    <div class="container">
+      <div class="logo" @click="goToPage('home')">Andini<span class="dot">.</span>AZWA</div>
+      <ul class="nav-links" :class="{open: menuOpen}">
+        <li><span @click="goToPage('beranda')" v-if="currentPage === 'home'"></span></li>
+        <li v-if="currentPage === 'home'"><a href="#about" @click="menuOpen=false">Tentang</a></li>
+        <li v-if="currentPage === 'home'"><a href="#skills" @click="menuOpen=false">Keahlian</a></li>
+        <li v-if="currentPage === 'home'"><a href="#experience" @click="menuOpen=false">Pengalaman</a></li>
+        <li><a href="project.html">Projek →</a></li>
+      </ul>
+      <button class="hamburger" @click="menuOpen = !menuOpen">☰</button>
+    </div>
+  </nav>
+
+  <!-- KONTEN DINAMIS SPA -->
+  <transition name="page-fade" mode="out-in">
+    <!-- HALAMAN: HOME -->
+    <main v-if="currentPage === 'home'" key="home">
+      <!-- HERO -->
+      <section class="hero" @mousemove="parallaxHero">
+        <div class="dots"></div>
+        <div class="container">
+          <div class="hero-text">
+            <div class="eyebrow"><span class="blob"></span> Open to learn & collaborate</div>
+            <h1>
+              Halo, saya<br/>
+              <span class="accent">{{ name }}
+                <!-- SVG animates drawing -->
+                <svg viewBox="0 0 300 24" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"><path d="M2 18 C 80 6, 220 6, 298 16" stroke="#FFC52E" stroke-width="14" fill="none" stroke-linecap="round"/></svg>
+              </span>
+            </h1>
+            <p class="sub">"Berjalan di persimpangan logika coding & estetika visual. Sebagai mahasiswa Informatika, setiap tantangan yang saya lewati saat ini bukan sekadar tugas, melainkan momen berharga untuk belajar, berkembang, dan membentuk diri menjadi lebih baik."</p>
+            <div class="btn-row">
+              <span @click="goToPage('projects')" class="btn btn-solid">Jelajahi Projek</span>
+              <a href="#contact" class="btn btn-line">Hubungi Saya ↗</a>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="sticker s1" :style="parallaxStyle(0.05)">AAW <small>UI/UX • DEV</small></div>
+            <div class="sticker s2" :style="parallaxStyle(-0.04)">"{{ motto }}"<br>—Mantraku 🚀</div>
+            <div class="sticker s3" :style="parallaxStyle(0.08)"> 🎨 Melukis <br>🏸 Badminton <br> 📔 Membaca</div>
+            <div class="sticker s4" :style="parallaxStyle(-0.06)"><div class="tape"></div>Filipi 4:13<br>Segala perkara dapat kutanggung...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ABOUT -->
+      <section id="about" class="about">
+        <div class="dots" style="opacity:.04"></div>
+        <div class="container">
+          <div class="sec-head" v-reveal>
+            <div>
+              <div class="num">01</div>
+              <h2 class="display">Tentang Saya</h2>
+            </div>
+            <p>Dan Inilah latar belakang dan hal yang menggerakkanku setiap hari.</p>
+          </div>
+          <div class="about-grid">
+            <div class="about-col">
+              <div class="about-card" v-reveal>
+                <div class="ic">🎓</div>
+                <h4>Jejak Edukasi</h4>
+                <p>TK AR-RIZQI (2010)</p><br>
+                <p>SDN Harapan Jaya I (2011)</p><br>
+                <p>MIS IKHWANUL MUSLIMIN II (2014)</p><br>
+                <p>SAINT LUCIA JUNIOR HIGH (2017)</p><br>
+                <p>MIA - SAINT LUCIA HIGH (2020)</p><br>
+                <p>FOOD TECH - USU (2023)</p><br>
+                <p style="color:var(--sun)">INFORMATICS - SATYA TERRA BHINNEKA (2025 - Now)</p>
+              </div>
+            </div>
+            <div class="about-col">
+              <div class="about-card quote-card" v-reveal>
+                <div class="ic">💡</div>
+                <h4>Filosofi</h4>
+                <p class="hand" style="font-size: 2.2rem; transform: rotate(-1deg); padding-top: 10px;">
+                  "{{ motto }}"
+                </p>
+                <span style="font-size: 0.85rem; opacity: 0.8; display: block; margin-top: 10px;">— Pengingatku untuk selalu berani melangkah jauh.</span>
+              </div>
+              <div class="about-card" v-reveal v-for="(h, i) in hobbies.slice(0,2)" :key="i">
+                <div class="ic">{{ h.icon }}</div>
+                <h4>{{ h.name }}</h4>
+                <p>{{ h.desc }}</p>
+              </div>
+            </div>
+            <div class="about-col">
+              <div class="about-card" v-reveal style="border-color:var(--sun); background:#30291e">
+                <div class="ic">🎯</div>
+                <h4>Visi Masa Depan</h4>
+                <p>Menjadi UI/UX Designer yang mampu merancang pengalaman digital yang bermakna.</p>
+              </div>
+              <div class="about-card" v-reveal v-for="(h, i) in hobbies.slice(2,4)" :key="i">
+                <div class="ic">{{ h.icon }}</div>
+                <h4>{{ h.name }}</h4>
+                <p>{{ h.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills">
+        <div class="container">
+          <div class="sec-head" v-reveal>
+            <div>
+              <div class="num">02</div>
+              <h2 class="display">Keahlian & Minat</h2>
+            </div>
+            <p>Eksplorasi yang masih dan akan terus berjalan</p>
+          </div>
+          <div class="skills-wrap">
+            <div class="skill-pill" v-reveal v-for="(s, index) in skills" :key="s.name" :style="{animationDelay: (index * 0.1) + 's'}">
+              <div class="ic">{{ s.icon }}</div>
+              <div>
+                <h4>{{ s.name }}</h4>
+                <p>{{ s.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPERIENCE -->
+      <section id="experience" style="background:var(--paper); border-top:3px solid var(--ink); border-bottom:3px solid var(--ink);">
+        <div class="container">
+          <div class="sec-head" v-reveal>
+            <div>
+              <div class="num">03</div>
+              <h2 class="display">Pengalaman</h2>
+            </div>
+            <p>Setiap tantangan adalah ruang kelas bagiku<br>Inilah beberapa rekam jejak seruku sejauh ini</p>
+          </div>
+          <div class="exp-list">
+            <div class="exp-item" v-reveal v-for="e in experiences" :key="e.title">
+              <div class="badge">{{ e.year }}</div>
+              <div class="body">
+                <h4>{{ e.title }}</h4>
+                <p>{{ e.desc }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECT TEASER -->
+      <section>
+        <div class="container">
+          <div class="proj-teaser" v-reveal>
+            <div class="sec-head" style="justify-content:center; text-align:center; flex-direction:column; align-items:center; margin-bottom: 20px;">
+              <div class="num" style="margin:0 auto 10px;">04</div>
+              <h2 class="display">Galeri Projek</h2>
+            </div>
+            <p>Hasil eksplorasi ngoding dan mendesainku. Dari tugas sekolah sampai rancangan antarmuka.</p>
+            <div class="proj-grid-preview">
+              <div class="preview-chip" v-for="p in projectPreview" :key="p">{{ p }}</div>
+            </div>
+            <span @click="goToPage('projects')" class="btn btn-solid" style="background:var(--sun); border-color:var(--ink); color:var(--ink)">Buka Halaman Projek 🪄</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOAL -->
+      <section id="goal">
+        <div class="container goal">
+          <div v-reveal>
+            <div>
+              <div class="num">05</div>
+              <h2 class="display">Langkah ke Depan</h2>
+            </div>
+            <p>Menjadi mahasiswa Informatika membuka mata saya bahwa coding punya keindahannya sendiri, dan desain memiliki logika yang kuat. Saya ingin terus mengeksplorasi kedua dunia ini demi menciptakan pengalaman digital yang lebih baik.</p>
+
+            <div class="btn-row" style="margin-top:24px;">
+              <a href="#contact" class="btn btn-solid">Mari Terhubung ☕</a>
+            </div>
+          </div>
+          <div class="goal-visual" v-reveal>
+            <div class="center-card">
+              <span class="hand">{{ goal }}</span>
+              <span>Informatika x Desain 🚀</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </transition>
+  
+
+  <footer id="contact">
+    <div class="container">
+      <div class="foot-grid">
+        <div v-reveal>
+          <div class="foot-logo">Andini<span class="dot">.</span>AZWA</div>
+          <p style="color:#cfc9bc; margin-top:12px; max-width:300px; line-height:1.6;">Sebuah ruang digital kecil atas rekam jejak proses belajar saya yang masih panjang. <br>Open to Discuss, Let's connect! ✨</p>
+        </div>
+        <div class="foot-links" v-reveal>
+          <a href="https://instagram.com/anazwa_99" target="_blank" title="Instagram">📷</a>
+          <a href="#" target="_blank" title="LinkedIn">in</a>
+          <a href="mailto:andiniazwa7@gmail.com" target="_blank" title="Email">✉️</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© 2026 Andini Azhara Waruwu</span>
+        <span>Desain Sketch Book x Technologia</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script>
+const { createApp } = Vue;
+
+// Custom Directive untuk Animasi Scroll Reveal
+const vReveal = {
+  mounted(el) {
+    el.classList.add('reveal-enter');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('reveal-visible');
+          // Opsional: Unobserve setelah muncul sekali agar animasi tidak terulang-ulang terus
+          // observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -50px 0px" });
+    observer.observe(el);
+  }
+}
+
+createApp({
+  directives: {
+    reveal: vReveal
+  },
+  data() {
+    return {
+      currentPage: 'home', // Sistem SPA ('home' atau 'projects')
+      menuOpen: false,
+      activeFilter: 'Semua',
+      mouseX: 0,
+      mouseY: 0,
+      
+      // Data Pribadi
+      name: 'Andini Azhara Waruwu',
+      education: 'Informatika',
+      goal: 'UI/UX Designer & Frontend Dev',
+      motto: 'Go Big or Go Home',
+      
+      hobbies: [
+        { name: 'Melukis', icon: '🖌️', desc: 'Sometimes Artistic Sometimes Abstract' },
+        { name: 'Badminton', icon: '🏸', desc: 'Bukan Djarum Player, but Make you Lose ' },
+        { name: 'Membaca', icon: '📚', desc: 'Novel first Education Book later' },
+        { name: 'Fotografi', icon: '📷', desc: 'Take Pic, Take Moment, Be Unforgetable' },
+      ],
+      skills: [
+        { name: 'Desain Visual', icon: '🎨', desc: 'Figma, Adobe XD, Illustrator' },
+        { name: 'Bahasa Asing', icon: '🗣️', desc: 'Inggris, Italia, Prancis.' },
+        { name: 'Editing', icon: '✂️', desc: 'Photoshop, Lightroom' },
+        { name: 'Koding Terapan', icon: '👩‍💻', desc: 'Python, Java, HTML/CSS, JS, Vue' },
+      ],
+      experiences: [
+        { year: '2024 - Kini', title: 'Part of APON', desc: 'Membangun Sistem Penjualan dan Pemesanan FnB' },
+        { year: '2024 - Kini', title: 'eCOM Global Vision', desc: 'Administrasi & Pembuatan Invoice Penjualan' },
+        { year: '2023 - 2024', title: 'IMTP USU', desc: 'Dokumentasi & Publikasi Acara Mahasiswa.' },
+        { year: '2023', title: 'Olimpiade Komputer - Universitas Negeri Medan'},
+        { year: '2023', title: 'Speech Competition - PSE Caritas Keuskupan Agung Medan', desc: 'Lomba Pidato Bahasa Inggris dalam rangka memperingati Hari Pangan Nasional'},
+        { year: '2023', title: 'Speech Competition - Inspiring Ideas, Shaping the Future', desc: 'Lomba Pidato Bahasa Inggris memperingati Hari Pendidikan Dunia'},
+        { year: '2022', title: 'Speech Competition - Darma Agung University', desc: 'Lomba Pidato Bahasa Inggris Pengembangan Objek Wisata di Sumatera Utara.'},
+      ],
+      projectPreview: ['🚨 SiagaID UI/UX', '🐍 Python Calc', '🌍 OUH Web', '📝 Blog TIK'], 
+    }
+  },
+  computed: {
+    filteredProjects() {
+      if(this.activeFilter === 'Semua') return this.projects;
+      return this.projects.filter(p => p.category === this.activeFilter);
+    }
+  },
+  methods: {
+    goToPage(page) {
+      this.currentPage = page;
+      this.menuOpen = false;
+      window.scrollTo(0, 0); // Reset scroll ke atas saat ganti halaman
+    },
+    // Fungsi untuk pergerakan stiker mengikuti mouse
+    parallaxHero(e) {
+      const { innerWidth, innerHeight } = window;
+      this.mouseX = (e.clientX - innerWidth / 2);
+      this.mouseY = (e.clientY - innerHeight / 2);
+    },
+    parallaxStyle(speed) {
+      return {
+        transform: `translate(${this.mouseX * speed}px, ${this.mouseY * speed}px)`
+      };
+    },
+    // Logika Kursor Custom
+    initCursor() {
+      const dot = this.$refs.cursorDot;
+      const outline = this.$refs.cursorOutline;
+      
+      window.addEventListener('mousemove', (e) => {
+        dot.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+        // Delay sedikit untuk outline
+        setTimeout(() => {
+          outline.style.transform = `translate(calc(${e.clientX}px - 50%), calc(${e.clientY}px - 50%))`;
+        }, 50);
+      });
+
+      // Hover effect untuk tombol dan link
+      const addHoverClass = () => document.body.classList.add('cursor-hover');
+      const removeHoverClass = () => document.body.classList.remove('cursor-hover');
+
+      // Menggunakan event delegation karena ada elemen dinamis (SPA)
+      document.addEventListener('mouseover', (e) => {
+        if(e.target.closest('a') || e.target.closest('.btn') || e.target.closest('.sticker') || e.target.closest('.nav-links span') || e.target.closest('.filter-btn')) {
+          addHoverClass();
+        }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if(e.target.closest('a') || e.target.closest('.btn') || e.target.closest('.sticker') || e.target.closest('.nav-links span') || e.target.closest('.filter-btn')) {
+          removeHoverClass();
+        }
+      });
+    }
+  },
+  mounted() {
+    // Jalankan inisiasi kursor custom
+    if(window.innerWidth >= 768) {
+      this.initCursor();
+    }
+  }
+}).mount('#app');
+</script>
+
+</body>
+</html>
